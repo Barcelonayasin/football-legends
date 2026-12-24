@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOOTBALL LEGENDS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07101e;color:white;font-family:Tahoma,Arial}
+header{padding:22px;text-align:center;background:linear-gradient(120deg,#071d48,#9b123e)}
+h1{margin:5px;color:#ffd65a;font-size:25px}
+header p{margin:8px 0 0;font-size:12px}
+.coins{margin:15px auto;background:#17283b;border:1px solid #53667c;border-radius:15px;padding:13px;width:85%;text-align:center;color:#ffd65a;font-weight:bold}
+nav{display:flex;justify-content:space-around;background:#101d2e;padding:13px 3px;position:sticky;top:0}
+nav button{background:none;color:white;border:0;font-size:12px}
+main{padding:15px;max-width:550px;margin:auto}
+h2{font-size:18px;color:#ffd65a}
+.panel{background:#122238;border:1px solid #29415b;border-radius:16px;padding:15px;margin-bottom:15px}
+.pitch{background:linear-gradient(#126c42,#084b30);border:2px solid #68bd83;border-radius:15px;padding:15px 5px;text-align:center}
+.line{display:flex;justify-content:space-around;margin:17px 0}
+.player{background:#172b44;border:1px solid #d5b75b;border-radius:10px;padding:9px 5px;width:29%;font-size:11px;text-align:center}
+.player b{display:block;color:#ffd65a;font-size:18px;margin:5px}
+.player small{color:#c6d6e8}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:#172b44;border:1px solid #435b75;border-radius:13px;padding:12px;text-align:center}
+.rating{font-size:25px;color:#ffd65a;font-weight:bold}
+.card p{font-size:12px;margin:7px}
+button.action{background:linear-gradient(100deg,#e9bd42,#ffdf79);color:#182033;border:0;border-radius:10px;padding:12px 17px;font-weight:bold;margin:5px;cursor:pointer}
+button:disabled{opacity:.5}
+.result{text-align:center;font-size:18px;line-height:2}
+footer{text-align:center;color:#8296ac;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ FOOTBALL LEGENDS</h1>
+<p>قهرمان تیم خودت باش!</p>
+</header>
+<div class="coins">🪙 سکه‌های شما: <span id="coins">1000</span></div>
+<nav>
+<button onclick="show('home')">🏠 خانه</button>
+<button onclick="show('team')">👥 تیم من</button>
+<button onclick="show('market')">🃏 بازیکنان</button>
+<button onclick="show('match')">⚽ مسابقه</button>
+</nav>
+<main>
+<section id="home">
+<div class="panel">
+<h2>🏆 به لیگ قهرمانان خوش آمدی</h2>
+<p>تیمت را بساز، مسابقه بده و به قهرمانی برس!</p>
+<p>🔴🔵 باشگاه: بارسلونا</p>
+<button class="action" onclick="show('team')">مشاهده تیم من</button>
+</div>
+<div class="panel">
+<h2>📊 وضعیت باشگاه</h2>
+<p>تعداد بازیکنان: <span id="count">11</span></p>
+<p>قدرت تیم: <span id="power">90</span></p>
+<p>مسابقات انجام‌شده: <span id="played">0</span></p>
+</div>
+</section>
+<section id="team" hidden>
+<h2>👥 ترکیب تیم | 4-3-3</h2>
+<div class="pitch">
+<div class="line">
+<div class="player">مهاجم<b>91</b>یامال</div>
+<div class="player">مهاجم<b>94</b>لواندوفسکی</div>
+<div class="player">مهاجم<b>90</b>رافینیا</div>
+</div>
+<div class="line">
+<div class="player">هافبک<b>92</b>پدری</div>
+<div class="player">هافبک<b>89</b>گاوی</div>
+<div class="player">هافبک<b>91</b>دی‌یونگ</div>
+</div>
+<div class="line">
+<div class="player">مدافع<b>88</b>بالده</div>
+<div class="player">مدافع<b>90</b>آراخو</div>
+<div class="player">مدافع<b>89</b>کوبارسی</div>
+<div class="player">مدافع<b>87</b>کنده</div>
+</div>
+<div class="line">
+<div class="player">دروازه‌بان<b>90</b>ترشتگن</div>
+</div>
+</div>
+</section>
+<section id="market" hidden>
+<h2>🃏 جذب بازیکن</h2>
+<p>با سکه‌های خود بازیکن جدید جذب کن.</p>
+<div class="cards" id="marketCards"></div>
+</section>
+<section id="match" hidden>
+<div class="panel result">
+<h2>⚽ مسابقه دوستانه</h2>
+<p>🔴🔵 بارسلونا</p>
+<p>VS</p>
+<p>🏴 تیم رقیب</p>
+<button class="action" id="play" onclick="playMatch()">شروع مسابقه</button>
+<div id="matchResult"></div>
+</div>
+</section>
+</main>
+<footer>FOOTBALL LEGENDS | نسخه آزمایشی 1.0</footer>
+<script>
+const players=[
+{name:"امباپه",rating:94,price:600},
+{name:"هالند",rating:95,price:650},
+{name:"بلینگام",rating:93,price:550},
+{name:"وینیسیوس",rating:94,price:600},
+{name:"صلاح",rating:92,price:500},
+{name:"کین",rating:91,price:450}
+];
+let data=JSON.parse(localStorage.getItem("footballLegends")||'{"coins":1000,"played":0,"owned":[]}');
+function save(){
+localStorage.setItem("footballLegends",JSON.stringify(data));
+update();
+}
+function update(){
+document.getElementById("coins").textContent=data.coins;
+document.getElementById("played").textContent=data.played;
+document.getElementById("count").textContent=11+data.owned.length;
+document.getElementById("power").textContent=Math.round((990+data.owned.reduce((s,p)=>s+p.rating,0))/(11+data.owned.length));
+}
+function show(id){
+["home","team","market","match"].forEach(x=>document.getElementById(x).hidden=x!==id);
+}
+function drawMarket(){
+document.getElementById("marketCards").innerHTML=players.map((p,i)=>`
+<div class="card">
+<div class="rating">${p.rating}</div>
+<p>${p.name}</p>
+<p>قیمت: 🪙 ${p.price}</p>
+<button class="action" onclick="buy(${i})">خرید</button>
+</div>`).join("");
+}
+function buy(i){
+let p=players[i];
+if(data.owned.some(x=>x.name===p.name)){alert("این بازیکن را قبلاً خریدی!");return}
+if(data.coins<p.price){alert("سکه کافی نداری!");return}
+data.coins-=p.price;
+data.owned.push(p);
+save();
+drawMarket();
+alert("بازیکن با موفقیت جذب شد!");
+}
+function playMatch(){
+let btn=document.getElementById("play");
+btn.disabled=true;
+let my=Math.floor(Math.random()*4)+1;
+let rival=Math.floor(Math.random()*4);
+let reward=my>rival?200:my===rival?100:50;
+data.coins+=reward;
+data.played++;
+save();
+document.getElementById("matchResult").innerHTML=
+`<h2>${my} - ${rival}</h2>
+<p>${my>rival?"🏆 پیروز شدی!":my===rival?"🤝 مسابقه مساوی شد!":"این بار حریف پیروز شد!"}</p>
+<p>جایزه: 🪙 ${reward}</p>
+<button class="action" onclick="resetMatch()">مسابقه بعدی</button>`;
+}
+function resetMatch(){
+document.getElementById("matchResult").innerHTML="";
+document.getElementById("play").disabled=false;
+}
+drawMarket();
+update();
+</script>
+</body>
+</html>
