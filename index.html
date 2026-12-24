@@ -35,12 +35,21 @@ button:active{transform:scale(.97)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #loading{position:fixed;inset:0;z-index:20;background:#071426;display:grid;place-items:center;text-align:center}
 #loading div{max-width:300px;padding:20px}#loading h1{color:var(--gold);font-size:24px}#loading p{color:var(--muted);font-size:13px;line-height:1.8}
+#rotateNotice{display:none;position:fixed;inset:0;z-index:30;background:radial-gradient(circle at center,#17395c,#030914 75%);align-items:center;justify-content:center;text-align:center;padding:24px}
+#rotateNotice .card{max-width:340px;border:1px solid #ffffff35;background:#10243ddd;border-radius:22px;padding:24px;box-shadow:0 20px 70px #000b}
+#rotateNotice .phone{font-size:58px;display:block;margin-bottom:12px;animation:turnphone 1.8s ease-in-out infinite alternate}
+@keyframes turnphone{from{transform:rotate(0)}to{transform:rotate(90deg)}}
+#rotateNotice h2{color:var(--gold);margin:8px 0}#rotateNotice p{color:#d7e5f4;line-height:1.9;font-size:13px}
+#fullscreenBtn{background:linear-gradient(135deg,#f9d65b,#e89b25);color:#18202a;border:0}
 #toast{position:fixed;top:120px;left:50%;transform:translateX(-50%);z-index:15;background:#101f33;border:1px solid #ffd65a77;border-radius:12px;padding:10px 16px;display:none;font-size:13px}
-@media (orientation:portrait){#hint{bottom:150px}#stick{width:112px;height:112px}#nub{left:32px;top:32px}#toolbar{top:62px} }
+@media (orientation:portrait){#rotateNotice{display:flex}#hint{bottom:150px}#stick{width:112px;height:112px}#nub{left:32px;top:32px}#toolbar{top:62px} }
+@media (orientation:landscape){#top{left:12px;right:12px;top:8px}#toolbar{top:52px;left:12px;max-width:55%;gap:5px}#toolbar button{padding:7px 9px;font-size:11px}#bottom{left:18px;right:18px;bottom:8px}#stick{width:106px;height:106px}#nub{width:42px;height:42px;left:30px;top:30px}#actions{grid-template-columns:repeat(2,58px);gap:6px}#actions button{height:50px;font-size:10px}#hint{bottom:10px;left:50%;font-size:10px;opacity:.85}}
+
 </style>
 </head>
 <body>
 <div id="game"></div>
+<div id="rotateNotice"><div class="card"><span class="phone">📱</span><h2>حالت افقی را فعال کن</h2><p>برای تجربه فوتبالی شبیه بازی‌های کنسولی، گوشی را بچرخان و دکمه زیر را بزن.</p><button id="fullscreenBtn" class="primary">ورود به بازی تمام‌صفحه</button></div></div>
 <div id="loading"><div><h1>⚽ FOOTBALL LEGENDS 3D</h1><p>در حال آماده‌سازی زمین، بازیکنان و ورزشگاه…<br>برای اجرای بازی به اینترنت نیاز است.</p></div></div>
 <div id="top">
  <div class="pill">🏟️ <span id="teamLabel">BARCELONA</span></div>
@@ -49,6 +58,7 @@ button:active{transform:scale(.97)}
 </div>
 <div id="toolbar">
  <button onclick="openPanel('menu')">☰ منو</button>
+ <button onclick="enterImmersive()" id="landscapeBtn">⛶ تمام‌صفحه</button>
  <button onclick="toggleMode()">🎮 حالت: <span id="modeLabel">بازیکن</span></button>
  <button onclick="openPanel('squad')">👥 ترکیب</button>
  <button onclick="openPanel('market')">🛒 نقل‌وانتقالات</button>
@@ -74,6 +84,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const $=id=>document.getElementById(id);
 const tg=window.Telegram?.WebApp;
 try{tg?.ready();tg?.expand();}catch(e){}
+window.enterImmersive=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape');}catch(e){showToast('لطفاً گوشی را دستی افقی کن؛ چرخش خودکار در این مرورگر پشتیبانی نمی‌شود.');}};
+document.getElementById('fullscreenBtn').addEventListener('click',()=>window.enterImmersive());
 const W=68,H=104, HALF=H/2;
 let scene,camera,renderer,clock3,ball,fieldGroup;
 let home=[],away=[],allPlayers=[],controlled=null;
@@ -105,7 +117,7 @@ for(let i=database.length;i<1000;i++){
 let owned=[0,2,4,5,7,8,12,17,20,22,23];
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x071426);scene.fog=new THREE.Fog(0x071426,110,220);
- camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,400);
+ camera=new THREE.PerspectiveCamera(innerWidth>innerHeight?43:58,innerWidth/innerHeight,.1,400);
  camera.position.set(0,66,92);camera.lookAt(0,0,0);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
  $('game').appendChild(renderer.domElement);
@@ -154,7 +166,7 @@ function createTeams(){
  for(let i=0;i<11;i++){let p=playerMesh(0xd94a52,i+1);p.position.set(awaySpots[i][0],0,awaySpots[i][1]);scene.add(p);away.push(p);}
  allPlayers=[...home,...away];controlled=home[10];
 }
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth>innerHeight?43:58;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
 function showToast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.display='none',2300);}
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock3.getDelta(),.04);
